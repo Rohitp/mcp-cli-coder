@@ -1,9 +1,10 @@
 import asyncio
+from typing import Any
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from mcp.server.models import InitializationOptions
 from mcp.types import Tool, TextContent, ServerCapabilities
-from tools.tools import ping
+from tools.util_tools import PingTool
 
 
 # We can use FastMCP and handle boilerplate ourselves, but chosing Server to really get into the plumbing
@@ -32,12 +33,11 @@ async def list_tools() -> list[Tool]:
     ]
 
 @app.call_tool()
-async def call_tool(name: str, arguments: dict) -> list[TextContent]:
+async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
     match name:
         case "ping":
-            message = arguments.get("message", "Hello, MCP!")
-            return ping(message)
+            return await PingTool().execute(arguments)
         case _:
             return [TextContent(type="text", text=f"Tool '{name}' is not implemented.")]
         
