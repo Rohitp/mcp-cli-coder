@@ -1,0 +1,1 @@
+We can automate a lot of this away by using fast MCP. But that's for later

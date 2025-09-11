@@ -1,0 +1,57 @@
+import asyncio
+from mcp.server import Server
+from mcp.server.stdio import stdio_server
+from mcp.server.models import InitializationOptions
+from mcp.types import Tool, TextContent, ServerCapabilities
+from tools.tools import ping
+
+
+# We can use FastMCP and handle boilerplate ourselves, but chosing Server to really get into the plumbing
+app = Server("gemini-mcp")
+
+
+
+# The decorators handle returning a ListToolResult or CallToolResult as needed
+@app.list_tools()
+async def list_tools() -> list[Tool]:
+    return [
+        Tool(
+            name="ping",
+            description="A simple tool to check if the server is running.",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "A message to send to the server, will be echoed back.",
+                    },
+                },
+                "required": [],
+            },
+        ),
+    ]
+
+@app.call_tool()
+async def call_tool(name: str, arguments: dict) -> list[TextContent]:
+
+    match name:
+        case "ping":
+            message = arguments.get("message", "Hello, MCP!")
+            return ping(message)
+        case _:
+            return [TextContent(type="text", text=f"Tool '{name}' is not implemented.")]
+        
+
+
+async def main():
+    async with stdio_server() as (reader, writer):
+        await app.run(reader, writer, InitializationOptions(
+            server_name="gemini-mcp",
+            server_version="0.1.0",
+            capabilities=ServerCapabilities(tools={})
+        ))
+        
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
