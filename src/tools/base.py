@@ -3,6 +3,9 @@ from typing import Any
 from mcp import Tool
 from mcp.types import TextContent
 from exceptions.exceptions import ValidationError
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 # A base class for all tools - provides common functionality like validation and execution
@@ -51,13 +54,7 @@ class ToolBase(ABC):
 
             self.validate_arguments(arguments)
 
-            result = await self.execute(arguments)
-
-            if result.success:
-                return [TextContent(type="text", text=result.content)]
-            else:
-                error_message = result.error_message or "Tool execution failed."
-                return [TextContent(type="text", text=f"Error: {error_message}")]
+            return await self.execute(arguments)
 
         except ValidationError as ve:
             return [TextContent(type="text", text=f"Validation Error: {str(ve)}")]
