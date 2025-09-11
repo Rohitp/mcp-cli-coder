@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import Any
+from mcp import Tool
 from mcp.types import TextContent
 from exceptions.exceptions import ValidationError
 
@@ -35,6 +36,14 @@ class ToolBase(ABC):
                 raise ValidationError(f"Missing required field: {field}")
             
         return True
+    
+
+    def to_tool_object(self) -> Tool:
+        return Tool(
+            name=self.name,
+            description=self.description,
+            inputSchema=self.input_schema,
+        )
     
 
     async def call(self, arguments: dict[str, Any]) -> list[TextContent]:
