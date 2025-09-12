@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Any
 from mcp import Tool
 from mcp.types import TextContent
-from exceptions.exceptions import ValidationError
+from utils.exceptions import ValidationError
 import logging
 
 logger = logging.getLogger(__name__)

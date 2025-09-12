@@ -56,5 +56,9 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+
+    GeminiController = __import__('controllers.gemini').gemini.GeminiController
+    gemini_controller = GeminiController()
+    available = asyncio.run(gemini_controller.is_available())
+    # asyncio.run(main())
 
