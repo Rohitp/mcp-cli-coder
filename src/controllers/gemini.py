@@ -70,7 +70,9 @@ class GeminiController:
             logger.error(f"Error communicating with Gemini: {e}")
             return f"Error communicating with Gemini: {str(e)}"
 
-    async def analyze_file(self, prompt: str, working_dir: str, model: str = "gemini-2.5-flash", sandbox: bool = False) -> str:
+
+    # Switches to the directory specified and analyses either the file provided or the whole directory
+    async def analyze(self, prompt: str, working_dir: str, model: str = "gemini-2.5-flash", sandbox: bool = False) -> str:
         """
         Run Gemini CLI from a specific working directory for file/directory analysis
         """
@@ -103,3 +105,4 @@ class GeminiController:
         except Exception as e:
             logger.error(f"Error communicating with Gemini in {working_dir}: {e}")
             return f"Error communicating with Gemini: {str(e)}"
+

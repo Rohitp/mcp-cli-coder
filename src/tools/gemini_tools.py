@@ -99,7 +99,7 @@ class AnalyzeFileTool(ToolBase):
 
             # Use GeminiController with the file's directory as working directory
             gemini_controller = gemini.GeminiController()
-            response = await gemini_controller.analyze_file(prompt, file_dir, sandbox=sandbox)
+            response = await gemini_controller.analyze(prompt, file_dir, sandbox=sandbox)
 
             return [TextContent(type="text", text=response)]
             
@@ -125,16 +125,45 @@ class AnalyzeDirectoryTool(ToolBase):
                     "type": "string",
                     "description": "The type of analysis to perform (e.g., 'summary', 'file types', 'code review', 'bug detection').",
                 },
+                "sandbox": {
+                    "type": "boolean",
+                    "description": "OPTIONAL - Whether to use the Gemini sandbox environment. Defaults to False.",
+                    "default": False,
+                },
+                "prompt": {
+                    "type": "string",
+                    "description": "A custom prompt to guide the analysis. If not provided, a default prompt based on analysis_type will be used.",
+                },
             },
-            "required": ["directory_path", "analysis_type"],
+            "required": ["directory_path", "analysis_type", "prompt"],
         }
 
     async def execute(self, arguments: dict[str, Any]) -> list[TextContent]:
         directory_path = arguments["directory_path"]
         analysis_type = arguments["analysis_type"]
+        prompt = arguments["prompt"]
+        sandbox = arguments.get("sandbox", False)
 
-        # Placeholder for actual directory analysis logic
-        # In a real implementation, you would read the directory contents and perform the requested analysis
-        analysis_result = f"Performed {analysis_type} analysis on directory at {directory_path}."
+        try:
+            # Get absolute path 
+            abs_dir_path = os.path.abspath(directory_path)
+            
+            # Check if directory exists
+            if not os.path.exists(abs_dir_path):
+                return [TextContent(type="text", text=f"Error: Directory not found at {directory_path}")]
+            
+            if not os.path.isdir(abs_dir_path):
+                return [TextContent(type="text", text=f"Error: Path {directory_path} is not a directory")]
 
-        return [TextContent(type="text", text=analysis_result)]
+            # Create a structured prompt based on analysis type
+            full_prompt = f"Please perform a {analysis_type} analysis on this directory. {prompt}"
+
+            # Use GeminiController with the directory as working directory
+            gemini_controller = gemini.GeminiController()
+            response = await gemini_controller.analyze(full_prompt, abs_dir_path, sandbox=sandbox)
+
+            return [TextContent(type="text", text=response)]
+            
+        except Exception as e:
+            logger.error(f"Error analyzing directory {directory_path}: {e}")
+            return [TextContent(type="text", text=f"Error analyzing directory: {str(e)}")]
