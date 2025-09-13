@@ -1,6 +1,6 @@
 # Gemini MCP Server
 
-A Model Context Protocol (MCP) server that provides access to Google's Gemini AI models with enhanced analysis capabilities. This server leverages Gemini's large context window to analyze files and directories that may exceed other models' token limits.
+A Model Context Protocol (MCP) server that provides access to Google's Gemini AI models with enhanced analysis capabilities. This server leverages Gemini's large context window to analyze files and directories that may exceed other models' token limits. All tests here are vibe coded.
 
 ## Features
 

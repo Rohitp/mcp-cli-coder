@@ -30,3 +30,5 @@ typer==0.17.4
 typing-inspection==0.4.1
 typing_extensions==4.15.0
 uvicorn==0.35.0
+pytest==8.3.4
+pytest-asyncio==0.25.0

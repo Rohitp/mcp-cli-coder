@@ -2,7 +2,7 @@ import logging
 from typing import Any
 from mcp.types import Tool, TextContent
 from tools.base import ToolBase
-from controllers.gemini import gemini
+from controllers.gemini import GeminiController
 import os
 
 
@@ -39,7 +39,7 @@ class AskGeminiTool(ToolBase):
     async def execute(self, arguments: dict[str, Any]) -> list[TextContent]:
 
         query = arguments["query"]
-        gemini_controller = gemini.GeminiController()
+        gemini_controller = GeminiController()
 
         try:
             response = await gemini_controller.ask_gemini(query)
@@ -98,7 +98,7 @@ class AnalyzeFileTool(ToolBase):
             prompt = f"Please perform a {analysis_type} type of analysis on the file '{file_name}'. "
 
             # Use GeminiController with the file's directory as working directory
-            gemini_controller = gemini.GeminiController()
+            gemini_controller = GeminiController()
             response = await gemini_controller.analyze(prompt, file_dir, sandbox=sandbox)
 
             return [TextContent(type="text", text=response)]
