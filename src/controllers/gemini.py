@@ -1,5 +1,6 @@
 from utils.config import Config
 import asyncio
+import os
 import logging
 
 logger = logging.getLogger(__name__)
@@ -15,18 +16,18 @@ class GeminiController:
         try:
 
             result = await asyncio.create_subprocess_exec(
-                "gcloud", "ai", "models", "list", "--filter=displayName:gemini*", "--limit=1",
+                "gemini", "--version",
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
             )
 
             stdout_bytes, stderr_bytes = await asyncio.wait_for(result.communicate(), timeout=10)
             if result.returncode == 0:
-                print("Gemini is available via gcloud ai.")
+                print("Gemini CLI is available.")
                 print(stdout_bytes.decode().strip())
                 return True
             else:
-                print("Gemini is not available via gcloud ai.")
+                print("Gemini CLI is not available.")
                 print(stderr_bytes.decode().strip())
                 return False
 
@@ -43,8 +44,10 @@ class GeminiController:
     async def ask_gemini(self, query: str, model: str = "gemini-2.5-flash", sandbox: bool = False) -> str:
 
         try:
-            # Use gcloud ai to generate content with Gemini
-            cmd = ["gcloud", "ai", "generate-text", "--model", model, "--prompt", query]
+            # Use Gemini CLI to generate content
+            cmd = ["gemini", "--prompt", query, "--model", model]
+            if sandbox:
+                cmd.append("-s")
             
             result = await asyncio.create_subprocess_exec(
                 *cmd,
@@ -65,4 +68,38 @@ class GeminiController:
             return "Timeout while communicating with Gemini."
         except Exception as e:
             logger.error(f"Error communicating with Gemini: {e}")
+            return f"Error communicating with Gemini: {str(e)}"
+
+    async def analyze_file(self, prompt: str, working_dir: str, model: str = "gemini-2.5-flash", sandbox: bool = False) -> str:
+        """
+        Run Gemini CLI from a specific working directory for file/directory analysis
+        """
+        
+        try:
+            # Build command
+            cmd = ["gemini", "--prompt", prompt, "--model", model]
+            if sandbox:
+                cmd.append("-s")
+            
+            # Run from the specified directory
+            result = await asyncio.create_subprocess_exec(
+                *cmd,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+                cwd=working_dir
+            )
+
+            stdout_bytes, stderr_bytes = await asyncio.wait_for(result.communicate(), timeout=self.timeout)
+            if result.returncode == 0:
+                return stdout_bytes.decode().strip()
+            else:
+                error_msg = stderr_bytes.decode().strip()
+                logger.error(f"Gemini error in {working_dir}: {error_msg}")
+                return f"Error communicating with Gemini: {error_msg}"
+
+        except asyncio.TimeoutError:
+            logger.error(f"Timeout while communicating with Gemini in {working_dir}.")
+            return "Timeout while communicating with Gemini."
+        except Exception as e:
+            logger.error(f"Error communicating with Gemini in {working_dir}: {e}")
             return f"Error communicating with Gemini: {str(e)}"

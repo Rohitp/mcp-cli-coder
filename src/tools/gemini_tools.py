@@ -3,6 +3,8 @@ from typing import Any
 from mcp.types import Tool, TextContent
 from tools.base import ToolBase
 from controllers.gemini import gemini
+import os
+
 
 
 logger = logging.getLogger(__name__)
@@ -63,19 +65,47 @@ class AnalyzeFileTool(ToolBase):
                     "type": "string",
                     "description": "The type of analysis to perform (e.g., 'summary', 'keywords', 'code review', 'bug detection').",
                 },
+                "sandbox": {
+                    "type": "boolean",
+                    "description": "OPTIONAL - Whether to use the Gemini sandbox environment. Defaults to False.",
+                    "default": False,
+                },
+                "prompt": {
+                    "type": "string",
+                    "description": "A custom prompt to guide the analysis. If not provided, a default prompt based on analysis_type will be used.",
+                },
             },
-            "required": ["file_path", "analysis_type"],
+            "required": ["file_path", "analysis_type", "prompt"],
         }
 
     async def execute(self, arguments: dict[str, Any]) -> list[TextContent]:
+        
         file_path = arguments["file_path"]
         analysis_type = arguments["analysis_type"]
+        sandbox = arguments.get("sandbox", False)
 
-        # Placeholder for actual file analysis logic
-        # In a real implementation, you would read the file and perform the requested analysis
-        analysis_result = f"Performed {analysis_type} analysis on file at {file_path}."
+        try:
+            # Get absolute path and directory
+            abs_file_path = os.path.abspath(file_path)
+            file_dir = os.path.dirname(abs_file_path)
+            file_name = os.path.basename(abs_file_path)
+            
+            # Check if file exists
+            if not os.path.exists(abs_file_path):
+                return [TextContent(type="text", text=f"Error: File not found at {file_path}")]
+            
+            # Create a structured prompt based on analysis type
+            prompt = f"Please perform a {analysis_type} type of analysis on the file '{file_name}'. "
 
-        return [TextContent(type="text", text=analysis_result)]
+            # Use GeminiController with the file's directory as working directory
+            gemini_controller = gemini.GeminiController()
+            response = await gemini_controller.analyze_file(prompt, file_dir, sandbox=sandbox)
+
+            return [TextContent(type="text", text=response)]
+            
+        except Exception as e:
+            logger.error(f"Error analyzing file {file_path}: {e}")
+            return [TextContent(type="text", text=f"Error analyzing file: {str(e)}")]
     
 
 class AnalyzeDirectoryTool(ToolBase):
