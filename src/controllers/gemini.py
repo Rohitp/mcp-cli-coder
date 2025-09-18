@@ -8,8 +8,8 @@ logger = logging.getLogger(__name__)
 class GeminiController:
 
     def __init__(self):
-        self.timeout = Config.GEMINI_TIMEOUT
-        self.max_retries = Config.GEMINI_MAX_RETRIES
+        self.timeout = int(getattr(Config, 'GEMINI_TIMEOUT', 30))
+        self.max_retries = int(getattr(Config, 'GEMINI_MAX_RETRIES', 3))
 
     async def is_available(self) -> bool:
 

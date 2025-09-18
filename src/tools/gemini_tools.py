@@ -159,7 +159,7 @@ class AnalyzeDirectoryTool(ToolBase):
             full_prompt = f"Please perform a {analysis_type} analysis on this directory. {prompt}"
 
             # Use GeminiController with the directory as working directory
-            gemini_controller = gemini.GeminiController()
+            gemini_controller = GeminiController()
             response = await gemini_controller.analyze(full_prompt, abs_dir_path, sandbox=sandbox)
 
             return [TextContent(type="text", text=response)]
