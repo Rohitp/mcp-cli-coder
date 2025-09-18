@@ -78,6 +78,55 @@ python src/main.py
 
 The server will start and listen for MCP protocol messages via stdin/stdout.
 
+### Using from Another Project Directory
+
+Since this MCP server communicates via stdio, you can use it from any project directory in several ways:
+
+#### 1. Direct Execution
+```bash
+# From any directory
+python /path/to/mcp-cli-coder/src/main.py
+```
+
+#### 2. Using the Wrapper Script
+Use the included `run_server.sh` script for easier execution:
+
+```bash
+# Make the script executable (one time setup)
+chmod +x /path/to/mcp-cli-coder/run_server.sh
+
+# Run from any directory
+/path/to/mcp-cli-coder/run_server.sh
+```
+
+#### 3. Global Installation
+For system-wide access, create a symlink:
+
+```bash
+# Add to your PATH (one time setup)
+sudo ln -s /path/to/mcp-cli-coder/run_server.sh /usr/local/bin/gemini-mcp
+
+# Then use from anywhere
+gemini-mcp
+```
+
+#### 4. MCP Client Configuration
+The most common usage is through an MCP client like Claude Desktop. Add this to your MCP settings:
+
+```json
+{
+  "servers": {
+    "gemini-mcp": {
+      "command": "python",
+      "args": ["/path/to/mcp-cli-coder/src/main.py"],
+      "env": {
+        "PYTHONPATH": "/path/to/mcp-cli-coder/src"
+      }
+    }
+  }
+}
+```
+
 ### MCP Protocol Examples
 
 #### Initialize Connection
