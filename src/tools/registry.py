@@ -1,7 +1,8 @@
 from typing import Any
-from mcp.types import Tool
 import logging
 from mcp.types import Tool, TextContent
+from tools.base import ToolBase
+
 
 
 logger = logging.getLogger(__name__)
@@ -10,15 +11,16 @@ logger = logging.getLogger(__name__)
 # Acts as a holder class for the registry. This makes the logic in call_tools and list_tools cleaner.
 class ToolsRegistry:
     def __init__(self):
-        self.tools: dict[str, Tool] = {}
+        self.tools: dict[str, ToolBase] = {}
 
-    def register_tool(self, tool: Tool):
+    def register_tool(self, tool: ToolBase):
         self.tools[tool.name] = tool
 
     def list_tools(self) -> list[Tool]:
         return [tool.to_tool_object() for tool in self.tools.values()]
 
-    def get_tool(self, name: str) -> Tool | None:
+
+    def get_tool(self, name: str) -> ToolBase | None:
         return self.tools.get(name)
     
     def get_tool_names(self) -> list[str]:
