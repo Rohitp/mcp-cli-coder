@@ -1,6 +1,6 @@
-# Gemini MCP Server
+# mcp-cli-coder
 
-A Model Context Protocol (MCP) server that provides access to Google's Gemini AI models with enhanced analysis capabilities. This server leverages Gemini's large context window to analyze files and directories that may exceed other models' token limits. All tests here are vibe coded.
+This Python server lets an MCP client ask Gemini a question or hand it a file or directory to read. It runs the Gemini CLI and talks to the MCP client over standard input and output.
 
 ## Features
 
@@ -19,7 +19,7 @@ A Model Context Protocol (MCP) server that provides access to Google's Gemini AI
 
 1. Clone the repository:
 ```bash
-git clone <repository-url>
+git clone https://github.com/Rohitp/mcp-cli-coder.git
 cd mcp-cli-coder
 ```
 
@@ -193,8 +193,6 @@ GEMINI_MAX_RETRIES=3
 1. Create a new tool class inheriting from `ToolBase`
 2. Implement required methods: `input_schema` and `execute`
 3. Register the tool in `src/tools/__init__.py`
-
-```
 
 ## License
 
